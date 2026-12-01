@@ -73,24 +73,28 @@ const dat=v=>{if(v instanceof Date&&!isNaN(v)){const x=new Date(v.getTime()+432e
  const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+p2(m[2])+"-"+p2(m[3]);
  m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);return m?m[3]+"-"+p2(m[2])+"-"+p2(m[1]):null};
 const unitN=v=>{const s=String(v).trim().toLowerCase();return s.startsWith("d")?"dni":s.startsWith("m")?"miesięcy":null};
+const stageN=(i,v)=>{const s=String(v).trim().toLowerCase();if(!s)return undefined;const L=T[i.type].s;
+ if(/^\d+$/.test(s)){const n=+s;return n>=1&&n<=L.length?n:null}
+ const k=L.findIndex(x=>x.toLowerCase()===s);return k<0?null:k+1};
 const statN=v=>{const s=String(v).trim().toLowerCase();if(!s)return undefined;if(s.startsWith("uniew"))return"unieważnione";if(s.startsWith("wstrz"))return"wstrzymane";return s==="brak"?null:undefined};
-$("exp").onclick=()=>{const H=["ID","Typ","Nazwa inwestycji","Obecny etap","Koszt zadania (zł)","Data podpisania umowy","Czas trwania umowy","Jednostka (dni / miesięcy)","Status (brak / unieważnione / wstrzymane)"];
- const A=[H,...D.map(i=>[i.id,T[i.type].o,i.name,T[i.type].s[i.stage-1],i.cost??"",i.signed??"",i.dur??"",i.dur?i.unit:"",i.status||""])];
- const ws=XLSX.utils.aoa_to_sheet(A);ws["!cols"]=[8,10,58,24,18,20,16,18,26].map(w=>({wch:w}));
+$("exp").onclick=()=>{const H=["ID","Typ","Nazwa inwestycji","Obecny etap","Koszt zadania (zł)","Data podpisania umowy","Czas trwania umowy","Jednostka (dni / miesięcy)","Status (brak / unieważnione / wstrzymane)","Nowy etap (wypełnij tylko, aby zmienić etap)"];
+ const A=[H,...D.map(i=>[i.id,T[i.type].o,i.name,T[i.type].s[i.stage-1],i.cost??"",i.signed??"",i.dur??"",i.dur?i.unit:"",i.status||"",""])];
+ const ws=XLSX.utils.aoa_to_sheet(A);ws["!cols"]=[8,10,58,24,18,20,16,18,26,30].map(w=>({wch:w}));
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Inwestycje");XLSX.writeFile(wb,"inwestycje-skorzewo.xlsx")};
 let mode=false;$("imp").onclick=()=>{mode=false;$("file").click()};$("imp2").onclick=()=>{mode=true;$("file").click()};
 $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});
   const rows=XLSX.utils.sheet_to_json(wb.Sheets["Inwestycje"]||wb.Sheets[wb.SheetNames[0]],{defval:""});
   if(mode&&!confirm("Tryb „zastąp”: puste komórki w pliku USUNĄ koszt, datę i czas trwania z inwestycji (status i etap bez zmian). Kontynuować?"))return;
-  let n=0;const miss=[];
+  let n=0;const miss=[],bad=[];
   rows.forEach(r=>{const id=String(g(r,"ID")).trim();if(!id)return;const i=D.find(x=>x.id===id);if(!i){miss.push(id);return}
    let ch=false;const set=(k,v)=>{if(v===null){if(mode&&["cost","signed","dur"].includes(k)&&i[k]!=null){i[k]=null;ch=true}}else if(i[k]!==v){i[k]=v;ch=true}};
    set("cost",num(g(r,"Koszt")));set("signed",dat(g(r,"Data")));set("dur",num(g(r,"Czas")));set("unit",unitN(g(r,"Jednostka")));
+   const ns=stageN(i,g(r,"Nowy etap"));if(ns===null)bad.push(id);else if(ns!==undefined&&i.stage!==ns){i.stage=ns;ch=true}
    const s=statN(g(r,"Status"));if(s!==undefined&&(i.status||null)!==s){i.status=s;ch=true}
    if(ch)n++});
   if(n)mark(true);if(cur)fill();draw();
-  alert("Zaktualizowano inwestycji: "+n+"."+(miss.length?"\nNie znaleziono ID: "+miss.join(", "):"")+(n?"\nSprawdź dane i kliknij „Zapisz zmiany”, aby je zatwierdzić.":""))}
+  alert("Zaktualizowano inwestycji: "+n+"."+(miss.length?"\nNie znaleziono ID: "+miss.join(", "):"")+(bad.length?"\nNierozpoznany etap (pominięto): "+bad.join(", "):"")+(n?"\nSprawdź dane i kliknij „Zapisz zmiany”, aby je zatwierdzić.":""))}
  catch(err){alert("Nie udało się wczytać pliku. Użyj pliku .xlsx z szablonu lub z eksportu.")}};
 $("lock").onclick=()=>{lock=!lock;$("lock").textContent=lock?"🔒 Pozycje zablokowane":"🔓 Pozycje odblokowane";$("lock").style.background=lock?"":"#ffe0b2";Object.values(mk).forEach(m=>lock?m.dragging.disable():m.dragging.enable())};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
