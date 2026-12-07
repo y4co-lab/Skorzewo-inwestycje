@@ -40,7 +40,7 @@ function hl(id){document.querySelectorAll("#ls li").forEach(l=>{const on=l.datas
 function render(){
  const Q=nz($("q").value),S=D.filter(i=>Q?nz(i.name).includes(Q):(i.type===ty&&(!st||i.stage===st))),ids=new Set(S.map(i=>i.id));
  cl.clearLayers();mk={};
- D.forEach(i=>{const on=ids.has(i.id),m=L.marker([i.lat,i.lng],{icon:mIcon(i.type,on?T[i.type].c[i.stage-1]:"#8a949e",on,i.status),zIndexOffset:on?1000:0}).bindPopup(()=>card(i));
+ D.forEach(i=>{const on=ids.has(i.id),m=L.marker([i.lat,i.lng],{icon:mIcon(i.type,on?T[i.type].c[i.stage-1]:"#8a949e",on,i.status,isLate(i)),zIndexOffset:on?1000:0}).bindPopup(()=>card(i));
   m.on("click",()=>hl(i.id));mk[i.id]=m;cl.addLayer(m)});
  const my=D.filter(i=>i.type===ty);
  $("ty").innerHTML=Object.keys(T).map(k=>`<button data-t="${k}" class="${k===ty?"a":""}">${T[k].n} <span>${D.filter(i=>i.type===k).length}</span></button>`).join("");
