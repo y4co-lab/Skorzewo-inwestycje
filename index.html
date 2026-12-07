@@ -55,4 +55,4 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-t],[data-s
  else{const i=D.find(x=>x.id===b.dataset.id);ty=i.type;st=i.stage;$("q").value="";render();const m=mk[i.id];hl(i.id);map.setView(m.getLatLng(),Math.max(map.getZoom(),17));m.openPopup()}});
 $("q").oninput=render;
 load().then(x=>{D=x;render();if(D.length)map.fitBounds(L.latLngBounds(D.map(i=>[i.lat,i.lng])).pad(.1))});
-</script></body></html>
+</script><script data-goatcounter="https://skorzewo-inwestycje.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
